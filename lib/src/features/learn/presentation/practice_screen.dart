@@ -13,6 +13,7 @@ import '../data/code_execution_service.dart';
 import '../data/pathway_repository.dart';
 import '../data/supabase_pathway_repository.dart';
 import '../domain/practice_exercise_model.dart';
+import '../../../utils/statement_examples.dart';
 import '../domain/submission_history_model.dart';
 import 'widgets/markdown_content_view.dart';
 import 'widgets/practice_code_editor.dart';
@@ -807,7 +808,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         children: <Widget>[
           // Problem Description Blocks
           MarkdownContentView(
-            markdown: ex.description,
+            markdown: stripStatementExamples(ex.description),
             isDark: isDark,
             textPrimary: textPrimary,
             textSecondary: textSecondary,
@@ -815,9 +816,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
             borderColor: borderColor,
           ),
 
-          // Worked examples from the test cases, unless the description already has its own
-          if (ex.testCases.isNotEmpty &&
-              !ex.description.toLowerCase().contains('example')) ...<Widget>[
+          // The examples are the sample test cases (the statement has no Examples section).
+          if (ex.testCases.isNotEmpty) ...<Widget>[
             const SizedBox(height: 24.0),
             Text(
               'Examples',
@@ -828,7 +828,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
             ),
             const SizedBox(height: 4.0),
-            for (int idx = 0; idx < ex.testCases.take(3).length; idx++)
+            for (final (int idx, TestCaseModel tc) in exampleCases(ex.testCases).indexed)
               Container(
                 width: double.infinity,
                 margin: const EdgeInsets.only(top: 14.0),
@@ -862,11 +862,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         ],
                       ),
                     ),
-                    if (ex.testCases[idx].input.isNotEmpty) ...<Widget>[
+                    ...<Widget>[
                       const SizedBox(height: 8.0),
                       _codeBlock(
                         label: 'Input',
-                        text: ex.testCases[idx].input,
+                        text: tc.input.isNotEmpty ? tc.input : 'No input',
                         isDark: isDark,
                         textPrimary: textPrimary,
                         textSecondary: textSecondary,
@@ -876,7 +876,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     const SizedBox(height: 8.0),
                     _codeBlock(
                       label: 'Output',
-                      text: ex.testCases[idx].expectedOutput,
+                      text: tc.expectedOutput,
                       isDark: isDark,
                       textPrimary: textPrimary,
                       textSecondary: textSecondary,

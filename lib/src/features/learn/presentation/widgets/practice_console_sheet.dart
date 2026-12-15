@@ -299,7 +299,13 @@ class _PracticeConsoleSheetState extends State<PracticeConsoleSheet> {
     required Color textSecondary,
     required Color borderColor,
     List<bool?>? passed,
+    bool showHidden = false,
   }) {
+    // Hidden cases are only listed after a run, and then only as pass/fail.
+    final List<int> shown = <int>[
+      for (int i = 0; i < widget.testCases.length; i++)
+        if (showHidden || widget.testCases[i].isSample) i,
+    ];
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -308,7 +314,7 @@ class _PracticeConsoleSheetState extends State<PracticeConsoleSheet> {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
-          children: List<Widget>.generate(widget.testCases.length, (int idx) {
+          children: shown.map((int idx) {
             final bool isSelected = _selectedCaseIdx == idx;
             final bool? ok = passed != null && idx < passed.length
                 ? passed[idx]
@@ -360,6 +366,14 @@ class _PracticeConsoleSheetState extends State<PracticeConsoleSheet> {
                               color: isSelected ? textPrimary : textSecondary,
                             ),
                           ),
+                          if (!widget.testCases[idx].isSample)
+                            TextSpan(
+                              text: ' (hidden)',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13.0,
+                                color: textSecondary,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -367,7 +381,7 @@ class _PracticeConsoleSheetState extends State<PracticeConsoleSheet> {
                 ),
               ),
             );
-          }),
+          }).toList(),
         ),
       ),
     );
@@ -395,7 +409,15 @@ class _PracticeConsoleSheetState extends State<PracticeConsoleSheet> {
       );
     }
 
-    final int safeIdx = _selectedCaseIdx.clamp(0, widget.testCases.length - 1);
+    final int firstShown = widget.testCases.indexWhere(
+      (TestCaseModel c) => c.isSample,
+    );
+    final int safeIdx =
+        (_selectedCaseIdx >= 0 &&
+            _selectedCaseIdx < widget.testCases.length &&
+            widget.testCases[_selectedCaseIdx].isSample)
+        ? _selectedCaseIdx
+        : (firstShown < 0 ? 0 : firstShown);
     final TestCaseModel tc = widget.testCases[safeIdx];
 
     return Column(
@@ -546,6 +568,7 @@ class _PracticeConsoleSheetState extends State<PracticeConsoleSheet> {
 
     final int safeIdx = _selectedCaseIdx.clamp(0, widget.testCases.length - 1);
     final TestCaseModel tc = widget.testCases[safeIdx];
+    final bool isHiddenCase = !tc.isSample;
     final TestCaseResultModel? activeCr =
         widget.result!.caseResults.length > safeIdx
         ? widget.result!.caseResults[safeIdx]
@@ -658,6 +681,7 @@ class _PracticeConsoleSheetState extends State<PracticeConsoleSheet> {
           textPrimary: textPrimary,
           textSecondary: textSecondary,
           borderColor: borderColor,
+          showHidden: true,
           passed: List<bool?>.generate(widget.testCases.length, (int idx) {
             final TestCaseResultModel? cr =
                 widget.result!.caseResults.length > idx
@@ -667,36 +691,46 @@ class _PracticeConsoleSheetState extends State<PracticeConsoleSheet> {
           }),
         ),
         const SizedBox(height: 14.0),
-        _codeBlock(
-          label: 'Input',
-          text: tc.input.isEmpty ? '(empty input)' : tc.input,
-          borderColor: borderColor,
-          textPrimary: textPrimary,
-          textSecondary: textSecondary,
-          isDark: isDark,
-        ),
-        const SizedBox(height: 14.0),
-        _codeBlock(
-          label: currentCasePassed
-              ? 'Actual output'
-              : 'Actual output (does not match)',
-          text: actualOutputText,
-          borderColor: borderColor,
-          textPrimary: textPrimary,
-          textSecondary: textSecondary,
-          isDark: isDark,
-          textColor: currentCasePassed ? textPrimary : AppColors.error,
-          boxBorder: currentCasePassed ? borderColor : AppColors.error,
-        ),
-        const SizedBox(height: 14.0),
-        _codeBlock(
-          label: 'Expected output',
-          text: tc.expectedOutput,
-          borderColor: borderColor,
-          textPrimary: textPrimary,
-          textSecondary: textSecondary,
-          isDark: isDark,
-        ),
+        if (isHiddenCase)
+          Text(
+            'This is a hidden test case. Its input and expected output are not shown.',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13.0,
+              color: textSecondary,
+            ),
+          )
+        else ...<Widget>[
+          _codeBlock(
+            label: 'Input',
+            text: tc.input.isEmpty ? '(empty input)' : tc.input,
+            borderColor: borderColor,
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
+            isDark: isDark,
+          ),
+          const SizedBox(height: 14.0),
+          _codeBlock(
+            label: currentCasePassed
+                ? 'Actual output'
+                : 'Actual output (does not match)',
+            text: actualOutputText,
+            borderColor: borderColor,
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
+            isDark: isDark,
+            textColor: currentCasePassed ? textPrimary : AppColors.error,
+            boxBorder: currentCasePassed ? borderColor : AppColors.error,
+          ),
+          const SizedBox(height: 14.0),
+          _codeBlock(
+            label: 'Expected output',
+            text: tc.expectedOutput,
+            borderColor: borderColor,
+            textPrimary: textPrimary,
+            textSecondary: textSecondary,
+            isDark: isDark,
+          ),
+        ],
       ],
     );
   }

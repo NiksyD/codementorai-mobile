@@ -16,6 +16,7 @@ import '../data/supabase_pathway_repository.dart';
 import '../domain/module_detail_model.dart';
 import '../domain/pathway_model.dart';
 import '../domain/practice_exercise_model.dart';
+import '../../../utils/statement_examples.dart';
 import '../domain/submission_history_model.dart';
 import 'widgets/challenge_completion_modal.dart';
 import 'widgets/markdown_content_view.dart';
@@ -349,7 +350,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         targetTime: _challenge?.targetTime ?? 'O(N)',
         targetSpace: _challenge?.targetSpace ?? 'O(1)',
         solved: result.isSuccess,
-        testSummary: '${result.passedTestCases} of ${result.totalTestCases} test cases passed',
+        testSummary:
+            '${result.passedTestCases} of ${result.totalTestCases} test cases passed',
         onViewAiReview:
             createdSubId != null &&
                 createdSubId.isNotEmpty &&
@@ -1084,7 +1086,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
 
           // Problem Description Blocks
           MarkdownContentView(
-            markdown: ch.description,
+            markdown: stripStatementExamples(ch.description),
             isDark: isDark,
             textPrimary: textPrimary,
             textSecondary: textSecondary,
@@ -1092,9 +1094,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             borderColor: borderColor,
           ),
 
-          // Worked examples from the test cases, unless the description already has its own
-          if (ch.testCases.isNotEmpty &&
-              !ch.description.toLowerCase().contains('example')) ...<Widget>[
+          // The examples are the sample test cases (the statement has no Examples section).
+          if (ch.testCases.isNotEmpty) ...<Widget>[
             const SizedBox(height: 24.0),
             Text(
               'Examples',
@@ -1105,7 +1106,9 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               ),
             ),
             const SizedBox(height: 4.0),
-            for (int idx = 0; idx < ch.testCases.take(3).length; idx++)
+            for (final (int idx, TestCaseModel tc) in exampleCases(
+              ch.testCases,
+            ).indexed)
               Container(
                 width: double.infinity,
                 margin: const EdgeInsets.only(top: 14.0),
@@ -1139,11 +1142,11 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                         ],
                       ),
                     ),
-                    if (ch.testCases[idx].input.isNotEmpty) ...<Widget>[
+                    ...<Widget>[
                       const SizedBox(height: 8.0),
                       _codeBlock(
                         label: 'Input',
-                        text: ch.testCases[idx].input,
+                        text: tc.input.isNotEmpty ? tc.input : 'No input',
                         isDark: isDark,
                         textPrimary: textPrimary,
                         textSecondary: textSecondary,
@@ -1153,7 +1156,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                     const SizedBox(height: 8.0),
                     _codeBlock(
                       label: 'Output',
-                      text: ch.testCases[idx].expectedOutput,
+                      text: tc.expectedOutput,
                       isDark: isDark,
                       textPrimary: textPrimary,
                       textSecondary: textSecondary,
@@ -1237,9 +1240,18 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       );
     }
 
-    final int safeIdx = _selectedTestCaseIdx.clamp(0, ch.testCases.length - 1);
-    final TestCaseModel tc = ch.testCases[safeIdx];
     final bool hasRun = _lastResult != null;
+    // Hidden cases are only listed after a run, and then only as pass/fail.
+    final List<int> shownIdx = <int>[
+      for (int i = 0; i < ch.testCases.length; i++)
+        if (hasRun || ch.testCases[i].isSample) i,
+    ];
+    final List<int> tabIdx = shownIdx.isEmpty ? <int>[0] : shownIdx;
+    final int safeIdx = tabIdx.contains(_selectedTestCaseIdx)
+        ? _selectedTestCaseIdx
+        : tabIdx.first;
+    final TestCaseModel tc = ch.testCases[safeIdx];
+    final bool isHiddenCase = !tc.isSample;
 
     final TestCaseResultModel? activeCr =
         hasRun && _lastResult!.caseResults.length > safeIdx
@@ -1331,7 +1343,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: List<Widget>.generate(ch.testCases.length, (int idx) {
+              children: tabIdx.map((int idx) {
                 final bool isSelected = safeIdx == idx;
                 final TestCaseResultModel? cr =
                     hasRun && _lastResult!.caseResults.length > idx
@@ -1393,6 +1405,14 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                                       : textSecondary,
                                 ),
                               ),
+                              if (!ch.testCases[idx].isSample)
+                                TextSpan(
+                                  text: ' (hidden)',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13.0,
+                                    color: textSecondary,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -1400,68 +1420,78 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                     ),
                   ),
                 );
-              }),
+              }).toList(),
             ),
           ),
           Divider(height: 1.0, thickness: 1.0, color: borderColor),
           const SizedBox(height: 14.0),
 
-          _codeBlock(
-            label: 'Input',
-            text: tc.input.isEmpty ? '(empty input)' : tc.input,
-            selectable: true,
-            isDark: isDark,
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
-            borderColor: borderColor,
-          ),
-          const SizedBox(height: 14.0),
-          _codeBlock(
-            label: 'Expected output',
-            text: tc.expectedOutput,
-            selectable: true,
-            isDark: isDark,
-            textPrimary: textPrimary,
-            textSecondary: textSecondary,
-            borderColor: borderColor,
-          ),
-          const SizedBox(height: 14.0),
-          if (hasRun)
+          if (isHiddenCase)
+            Text(
+              'This is a hidden test case. Its input and expected output are not shown.',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13.0,
+                color: textSecondary,
+              ),
+            )
+          else ...<Widget>[
             _codeBlock(
-              label: currentCasePassed
-                  ? 'Actual output'
-                  : 'Actual output (does not match)',
-              text: actualOutputText,
+              label: 'Input',
+              text: tc.input.isEmpty ? '(empty input)' : tc.input,
               selectable: true,
               isDark: isDark,
               textPrimary: textPrimary,
               textSecondary: textSecondary,
               borderColor: borderColor,
-              textColor: currentCasePassed ? textPrimary : AppColors.error,
-              boxBorder: currentCasePassed ? borderColor : AppColors.error,
-            )
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(
-                  Icons.play_arrow_rounded,
-                  size: 18.0,
-                  color: textSecondary,
-                ),
-                const SizedBox(width: 8.0),
-                Expanded(
-                  child: Text(
-                    'Press Run Tests below to test your solution against this case.',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13.0,
-                      color: textSecondary,
-                      height: 1.4,
+            ),
+            const SizedBox(height: 14.0),
+            _codeBlock(
+              label: 'Expected output',
+              text: tc.expectedOutput,
+              selectable: true,
+              isDark: isDark,
+              textPrimary: textPrimary,
+              textSecondary: textSecondary,
+              borderColor: borderColor,
+            ),
+            const SizedBox(height: 14.0),
+            if (hasRun)
+              _codeBlock(
+                label: currentCasePassed
+                    ? 'Actual output'
+                    : 'Actual output (does not match)',
+                text: actualOutputText,
+                selectable: true,
+                isDark: isDark,
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                borderColor: borderColor,
+                textColor: currentCasePassed ? textPrimary : AppColors.error,
+                boxBorder: currentCasePassed ? borderColor : AppColors.error,
+              )
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                    Icons.play_arrow_rounded,
+                    size: 18.0,
+                    color: textSecondary,
+                  ),
+                  const SizedBox(width: 8.0),
+                  Expanded(
+                    child: Text(
+                      'Press Run Tests below to test your solution against this case.',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13.0,
+                        color: textSecondary,
+                        height: 1.4,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+          ],
 
           // Hint when a case fails
           if (hasRun && !currentCasePassed) ...<Widget>[
@@ -1486,7 +1516,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                   ),
                   const SizedBox(height: 3.0),
                   Text(
-                    activeCr?.error ??
+                    (isHiddenCase ? null : activeCr?.error) ??
                         (_lastResult!.socraticHint != null &&
                                 _lastResult!.socraticHint!.isNotEmpty
                             ? _lastResult!.socraticHint!
