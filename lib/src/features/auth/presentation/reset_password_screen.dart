@@ -136,9 +136,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       prefixIcon: Icon(prefixIcon, size: 20.0),
       suffixIcon: IconButton(
         icon: Icon(
-          obscured
-              ? Icons.visibility_off_outlined
-              : Icons.visibility_outlined,
+          obscured ? Icons.visibility_off_outlined : Icons.visibility_outlined,
           size: 20.0,
         ),
         tooltip: obscured ? 'Show password' : 'Hide password',
@@ -151,12 +149,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color backgroundColor =
-        isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final Color textPrimary =
-        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final Color textSecondary =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final Color backgroundColor = isDark
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
+    final Color textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final Color textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final Color onPrimary = isDark ? AppColors.onPrimaryDark : Colors.white;
 
     return PopScope(
@@ -259,7 +260,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               if (value == null || value.isEmpty) {
                                 return 'New password is required';
                               }
-                              if (value.length < PasswordStrengthMeter.minLength) {
+                              if (value.length <
+                                  PasswordStrengthMeter.minLength) {
                                 return 'Password must be at least ${PasswordStrengthMeter.minLength} characters';
                               }
                               return null;
@@ -321,8 +323,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           SizedBox(
                             height: 48.0,
                             child: ElevatedButton(
-                              onPressed:
-                                  _isLoading ? null : _handleUpdatePassword,
+                              onPressed: _isLoading
+                                  ? null
+                                  : _handleUpdatePassword,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: onPrimary,

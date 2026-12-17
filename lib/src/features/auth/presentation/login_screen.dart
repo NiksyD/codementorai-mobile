@@ -120,12 +120,15 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color backgroundColor =
-        isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final Color textPrimary =
-        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final Color textSecondary =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final Color backgroundColor = isDark
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
+    final Color textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final Color textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -241,7 +244,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       decoration: const InputDecoration(
                         hintText: 'jane.doe@example.com',
-                        prefixIcon: Icon(Icons.mail_outline_rounded, size: 20.0),
+                        prefixIcon: Icon(
+                          Icons.mail_outline_rounded,
+                          size: 20.0,
+                        ),
                       ),
                       validator: (String? value) {
                         if (value == null || value.trim().isEmpty) {
@@ -311,7 +317,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       onFieldSubmitted: (_) => _handleLogin(),
                       decoration: InputDecoration(
                         hintText: '••••••••',
-                        prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20.0),
+                        prefixIcon: const Icon(
+                          Icons.lock_outline_rounded,
+                          size: 20.0,
+                        ),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword
@@ -353,7 +362,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: _isLoading ? null : _handleLogin,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: isDark ? AppColors.onPrimaryDark : Colors.white,
+                          foregroundColor: isDark
+                              ? AppColors.onPrimaryDark
+                              : Colors.white,
                           elevation: 0,
                           shadowColor: Colors.transparent,
                           shape: RoundedRectangleBorder(
@@ -365,7 +376,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 height: 20.0,
                                 width: 20.0,
                                 child: CircularProgressIndicator(
-                                  color: isDark ? AppColors.onPrimaryDark : Colors.white,
+                                  color: isDark
+                                      ? AppColors.onPrimaryDark
+                                      : Colors.white,
                                   strokeWidth: 2.2,
                                 ),
                               )
@@ -374,7 +387,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 15.0,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? AppColors.onPrimaryDark : Colors.white,
+                                  color: isDark
+                                      ? AppColors.onPrimaryDark
+                                      : Colors.white,
                                 ),
                               ),
                       ),

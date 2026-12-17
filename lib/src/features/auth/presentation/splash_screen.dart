@@ -125,8 +125,8 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Size _screenSize() {
-    final ui.FlutterView view = WidgetsBinding.instance.platformDispatcher.views
-        .first;
+    final ui.FlutterView view =
+        WidgetsBinding.instance.platformDispatcher.views.first;
     return view.physicalSize / view.devicePixelRatio;
   }
 
@@ -307,9 +307,7 @@ class _SplashScreenState extends State<SplashScreen>
     final bool started = _typing.value > 0.0;
     // Solid while typing, then a calm blink that settles out after a moment.
     final double blink = typingDone
-        ? (_tagline.value >= 1.0
-              ? 0.0
-              : (_caret.value < 0.5 ? 1.0 : 0.0))
+        ? (_tagline.value >= 1.0 ? 0.0 : (_caret.value < 0.5 ? 1.0 : 0.0))
         : (started ? 1.0 : 0.0);
 
     return Stack(
@@ -392,9 +390,9 @@ class _NodeField {
     required this.endColor,
     required this.edges,
     required this.order,
-  })  : posX = Float32List(count),
-        posY = Float32List(count),
-        moved = Float32List(count);
+  }) : posX = Float32List(count),
+       posY = Float32List(count),
+       moved = Float32List(count);
 
   final int count;
   final Float32List startX;
@@ -572,8 +570,10 @@ class _NetworkPainter extends CustomPainter {
       final double drift = (1.0 - t) * 5.0;
       final double wx = math.sin(time * 9.0 + field.phase[i]) * drift;
       final double wy = math.cos(time * 8.0 + field.phase[i]) * drift;
-      px[i] = c.dx + field.startX[i] + (field.endX[i] - field.startX[i]) * t + wx;
-      py[i] = c.dy + field.startY[i] + (field.endY[i] - field.startY[i]) * t + wy;
+      px[i] =
+          c.dx + field.startX[i] + (field.endX[i] - field.startX[i]) * t + wx;
+      py[i] =
+          c.dy + field.startY[i] + (field.endY[i] - field.startY[i]) * t + wy;
     }
 
     // Links: thin, flat, fading out as the network collapses into the logo.
@@ -602,11 +602,19 @@ class _NetworkPainter extends CustomPainter {
         1.0,
       );
       final Color base = Color.lerp(_idle, field.endColor[i], move[i])!;
-      final Color lit = Color.lerp(base, AppColors.primary, hit * (1.0 - move[i]))!;
-      dot.color = lit.withValues(alpha: (0.55 + 0.45 * hit + 0.45 * move[i]).clamp(0.0, 1.0) * alive);
+      final Color lit = Color.lerp(
+        base,
+        AppColors.primary,
+        hit * (1.0 - move[i]),
+      )!;
+      dot.color = lit.withValues(
+        alpha: (0.55 + 0.45 * hit + 0.45 * move[i]).clamp(0.0, 1.0) * alive,
+      );
       canvas.drawCircle(
         Offset(px[i], py[i]),
-        field.size[i] * (1.0 + 0.6 * hit * (1.0 - move[i])) * (1.0 - 0.25 * move[i]),
+        field.size[i] *
+            (1.0 + 0.6 * hit * (1.0 - move[i])) *
+            (1.0 - 0.25 * move[i]),
         dot,
       );
     }
