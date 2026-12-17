@@ -739,12 +739,11 @@ class SupabasePathwayRepository implements PathwayRepository {
       );
     }
 
-    // Enrolled / Active Pathways (Marketplace Tracks - matching Web 1:1)
-    final List<PathwayModel> purchased = mappedPathways
+    // Only modules the learner has started or unlocked (matching web). A new learner gets no resume card,
+    // rather than whichever module happens to be newest in the catalog.
+    final List<PathwayModel> enrolledPathways = mappedPathways
         .where((PathwayModel p) => p.isEnrolled || p.completion > 0)
         .toList();
-    final List<PathwayModel> enrolledPathways =
-        purchased.isNotEmpty ? purchased : mappedPathways.take(3).toList();
 
     // Primary active track (Hero): Prioritize in-progress track (completion > 0 && completion < 100)
     final PathwayModel? activePathway = enrolledPathways.isEmpty
