@@ -739,10 +739,14 @@ class SupabasePathwayRepository implements PathwayRepository {
       );
     }
 
-    // Only modules the learner has started or unlocked (matching web). A new learner gets no resume card,
-    // rather than whichever module happens to be newest in the catalog.
+    // Only modules the learner has made progress in or purchased (matching web). Opening a module writes a 0%
+    // progress row, so "enrolled" alone would still give a new learner a "Start Learning" card. Baselines are
+    // free and count as purchased, so they only qualify once they have progress.
     final List<PathwayModel> enrolledPathways = mappedPathways
-        .where((PathwayModel p) => p.isEnrolled || p.completion > 0)
+        .where(
+          (PathwayModel p) =>
+              (p.isPurchased && !p.isBaseline) || p.completion > 0,
+        )
         .toList();
 
     // Primary active track (Hero): Prioritize in-progress track (completion > 0 && completion < 100)
