@@ -209,7 +209,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     ),
     FilterTabItem(
       id: 'completed',
-      label: 'Mastered',
+      label: 'Completed',
       count: _completedModulesCount + _completedAssessmentsCount,
     ),
   ];

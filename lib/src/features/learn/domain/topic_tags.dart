@@ -21,8 +21,7 @@ const Map<String, String> topicGroupLabels = <String, String>{
   'functions': 'Functions and Modularity',
   'arrays_strings': 'Arrays and Strings',
   'data_structures': 'Data Structures',
-  'search_sort': 'Searching and Sorting',
-  'techniques': 'Algorithmic Techniques',
+  'algorithms': 'Algorithms',
 };
 
 const List<TopicTag> topicTags = <TopicTag>[
@@ -50,18 +49,18 @@ const List<TopicTag> topicTags = <TopicTag>[
   TopicTag('trees', 'Trees', 'data_structures'),
   TopicTag('graphs', 'Graphs', 'data_structures'),
   TopicTag('sets', 'Sets', 'data_structures'),
-  TopicTag('linear_search', 'Linear Search', 'search_sort'),
-  TopicTag('binary_search', 'Binary Search', 'search_sort'),
-  TopicTag('bubble_sort', 'Bubble Sort', 'search_sort'),
-  TopicTag('selection_sort', 'Selection Sort', 'search_sort'),
-  TopicTag('insertion_sort', 'Insertion Sort', 'search_sort'),
-  TopicTag('merge_sort', 'Merge Sort', 'search_sort'),
-  TopicTag('quick_sort', 'Quick Sort', 'search_sort'),
-  TopicTag('brute_force', 'Brute Force', 'techniques'),
-  TopicTag('divide_and_conquer', 'Divide and Conquer', 'techniques'),
-  TopicTag('greedy', 'Greedy Algorithms', 'techniques'),
-  TopicTag('dynamic_programming', 'Dynamic Programming', 'techniques'),
-  TopicTag('backtracking', 'Backtracking', 'techniques'),
+  TopicTag('linear_search', 'Linear Search', 'algorithms'),
+  TopicTag('binary_search', 'Binary Search', 'algorithms'),
+  TopicTag('bubble_sort', 'Bubble Sort', 'algorithms'),
+  TopicTag('selection_sort', 'Selection Sort', 'algorithms'),
+  TopicTag('insertion_sort', 'Insertion Sort', 'algorithms'),
+  TopicTag('merge_sort', 'Merge Sort', 'algorithms'),
+  TopicTag('quick_sort', 'Quick Sort', 'algorithms'),
+  TopicTag('brute_force', 'Brute Force', 'algorithms'),
+  TopicTag('divide_and_conquer', 'Divide and Conquer', 'algorithms'),
+  TopicTag('greedy', 'Greedy Algorithms', 'algorithms'),
+  TopicTag('dynamic_programming', 'Dynamic Programming', 'algorithms'),
+  TopicTag('backtracking', 'Backtracking', 'algorithms'),
 ];
 
 final Map<String, TopicTag> _byId = <String, TopicTag>{
