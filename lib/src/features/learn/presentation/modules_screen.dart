@@ -217,9 +217,8 @@ class _ModulesScreenState extends State<ModulesScreen> {
   bool _isInProgress(PathwayModel p) =>
       (p.isPurchased || p.isEnrolled || p.completion > 0) && p.completion < 100;
 
-  bool get _hasCompletedBaseline => _modules.any(
-    (PathwayModel p) => p.isBaseline && p.completion >= 100,
-  );
+  bool get _hasCompletedBaseline =>
+      _modules.any((PathwayModel p) => p.isBaseline && p.completion >= 100);
 
   // Filter and Priority Sort matching Web 1:1:
   // Baseline modules (one per language) are pinned first until the learner finishes any one of them.
@@ -541,7 +540,6 @@ class _ModulesScreenState extends State<ModulesScreen> {
                           isDark: isDark,
                           textPrimary: textPrimary,
                           textSecondary: textSecondary,
-                          hasCompletedBaseline: _hasCompletedBaseline,
                         );
                       }, childCount: displayModules.length),
                     ),
@@ -603,13 +601,10 @@ class _ModulesScreenState extends State<ModulesScreen> {
     required bool isDark,
     required Color textPrimary,
     required Color textSecondary,
-    bool hasCompletedBaseline = false,
   }) {
     final bool isEnrolled = module.isEnrolled;
     final bool isCompleted = module.completion >= 100;
     final bool isBaseline = module.isBaseline;
-    final bool isPinnedBaseline =
-        isBaseline && !isCompleted && !hasCompletedBaseline;
 
     // CTA Label strictly following AGENTS.md rule 1.2
     final String ctaLabel = isCompleted
@@ -694,314 +689,283 @@ class _ModulesScreenState extends State<ModulesScreen> {
         : AppColors.lightBorder;
 
     return Container(
-      margin: isPinnedBaseline
-          ? const EdgeInsets.only(bottom: 8.0, top: 4.0)
-          : EdgeInsets.zero,
       decoration: BoxDecoration(
-        color: isPinnedBaseline
-            ? AppColors.primary.withValues(alpha: isDark ? 0.08 : 0.04)
-            : Colors.transparent,
-        borderRadius: isPinnedBaseline
-            ? BorderRadius.circular(12.0)
-            : BorderRadius.zero,
-        border: isPinnedBaseline
-            ? Border.all(
-                color: AppColors.primary.withValues(alpha: isDark ? 0.25 : 0.2),
-                width: 1.0,
-              )
-            : Border(
-                bottom: BorderSide(color: borderColor, width: 1.0),
-              ),
+        border: Border(bottom: BorderSide(color: borderColor, width: 1.0)),
       ),
       child: ClipRRect(
-        borderRadius: isPinnedBaseline
-            ? BorderRadius.circular(12.0)
-            : BorderRadius.zero,
+        borderRadius: BorderRadius.zero,
         child: Stack(
           children: <Widget>[
-            if (isPinnedBaseline)
-              const Positioned(
-                left: 0.0,
-                top: 0.0,
-                bottom: 0.0,
-                width: 3.5,
-                child: ColoredBox(color: AppColors.primary),
-              ),
             InkWell(
               onTap: handleCardAction,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  isPinnedBaseline ? 16.0 : 0.0,
-                  16.0,
-                  isPinnedBaseline ? 16.0 : 0.0,
-                  16.0,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  LanguageAvatarStack(
-                    languages: module.stack.isNotEmpty
-                        ? module.stack
-                        : <String>[module.language],
-                    maxVisible: 3,
-                    size: 24.0,
-                    borderColor: isPinnedBaseline
-                        ? (isDark
-                            ? AppColors.darkSurface
-                            : AppColors.lightSurface)
-                        : (isDark
-                            ? AppColors.darkBackground
-                            : AppColors.lightBackground),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (isCompleted) ...<Widget>[
-                        Icon(
-                          Icons.check_rounded,
-                          size: 16.0,
-                          color: textSecondary,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        LanguageAvatarStack(
+                          languages: module.stack.isNotEmpty
+                              ? module.stack
+                              : <String>[module.language],
+                          maxVisible: 3,
+                          size: 24.0,
+                          borderColor: isDark
+                              ? AppColors.darkBackground
+                              : AppColors.lightBackground,
                         ),
-                        const SizedBox(width: 4.0),
-                        Text(
-                          'Completed',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w600,
-                            color: textSecondary,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (isCompleted) ...<Widget>[
+                              Icon(
+                                Icons.check_rounded,
+                                size: 16.0,
+                                color: textSecondary,
+                              ),
+                              const SizedBox(width: 4.0),
+                              Text(
+                                'Completed',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12.0,
+                                  fontWeight: FontWeight.w600,
+                                  color: textSecondary,
+                                ),
+                              ),
+                            ],
+                            Transform.translate(
+                              offset: const Offset(12.0, 0.0),
+                              child: bookmark,
+                            ),
+                          ],
                         ),
                       ],
-                      Transform.translate(
-                        offset: const Offset(12.0, 0.0),
-                        child: bookmark,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12.0),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      module.title,
+                    ),
+                    const SizedBox(height: 12.0),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            module.title,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 17.0,
+                              fontWeight: FontWeight.w700,
+                              color: textPrimary,
+                              letterSpacing: -0.2,
+                              height: 1.25,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (isBaseline) ...<Widget>[
+                          const SizedBox(width: 8.0),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8.0,
+                              vertical: 3.0,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999.0),
+                              border: Border.all(
+                                color: AppColors.primary.withValues(alpha: 0.4),
+                                width: 1.0,
+                              ),
+                              color: AppColors.primary.withValues(
+                                alpha: isDark ? 0.12 : 0.06,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.track_changes_rounded,
+                                  size: 12.0,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 4.0),
+                                Text(
+                                  'Baseline',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11.0,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.primary,
+                                    letterSpacing: 0.1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 6.0),
+                    Text(
+                      module.description.isNotEmpty
+                          ? module.description
+                          : (isBaseline
+                                ? 'Diagnostic pretest challenges to calibrate your skill baseline.'
+                                : 'Master core programming concepts and hands-on challenges.'),
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 17.0,
-                        fontWeight: FontWeight.w700,
-                        color: textPrimary,
-                        letterSpacing: -0.2,
-                        height: 1.25,
+                        fontSize: 13.0,
+                        color: textSecondary,
+                        height: 1.45,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                  if (isBaseline) ...<Widget>[
-                    const SizedBox(width: 8.0),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8.0,
-                        vertical: 3.0,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999.0),
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.4),
-                          width: 1.0,
-                        ),
-                        color: AppColors.primary.withValues(
-                          alpha: isDark ? 0.12 : 0.06,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          const Icon(
-                            Icons.track_changes_rounded,
-                            size: 12.0,
-                            color: AppColors.primary,
-                          ),
-                          const SizedBox(width: 4.0),
-                          Text(
-                            'Baseline',
+                    const SizedBox(height: 10.0),
+                    Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            isBaseline
+                                ? 'by ${module.coachName ?? 'CodeMentor AI'}'
+                                : 'by ${module.coachName ?? 'AI Mentor'}',
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11.0,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
-                              letterSpacing: 0.1,
+                              fontSize: 12.0,
+                              fontWeight: FontWeight.w500,
+                              color: textSecondary,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 6.0),
-              Text(
-                module.description.isNotEmpty
-                    ? module.description
-                    : (isBaseline
-                        ? 'Diagnostic pretest challenges to calibrate your skill baseline.'
-                        : 'Master core programming concepts and hands-on challenges.'),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13.0,
-                  color: textSecondary,
-                  height: 1.45,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 10.0),
-              Row(
-                children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      isBaseline
-                          ? 'by ${module.coachName ?? 'CodeMentor AI'}'
-                          : 'by ${module.coachName ?? 'AI Mentor'}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.0,
-                        fontWeight: FontWeight.w500,
-                        color: textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Text(
-                    '  ·  ',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12.0,
-                      color: textSecondary,
-                    ),
-                  ),
-                  if (isBaseline) ...<Widget>[
-                    Text(
-                      'Free',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.0,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    Text(
-                      '  ·  ',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.0,
-                        color: textSecondary,
-                      ),
-                    ),
-                  ] else ...<Widget>[
-                    Icon(Icons.star_rounded, size: 14.0, color: textSecondary),
-                    const SizedBox(width: 3.0),
-                    Text(
-                      module.rating.toStringAsFixed(1),
-                      style: GoogleFonts.jetBrainsMono(
-                        fontSize: 12.0,
-                        color: textSecondary,
-                      ),
-                    ),
-                    Text(
-                      '  ·  ',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.0,
-                        color: textSecondary,
-                      ),
-                    ),
-                  ],
-                  Text.rich(
-                    TextSpan(
-                      children: <InlineSpan>[
-                        TextSpan(
-                          text: '${module.totalModules}',
-                          style: GoogleFonts.jetBrainsMono(
-                            fontSize: 12.0,
-                            color: textSecondary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        TextSpan(
-                          text: isBaseline
-                              ? (module.totalModules == 1
-                                  ? ' problem'
-                                  : ' problems')
-                              : (module.totalModules == 1
-                                  ? ' topic'
-                                  : ' topics'),
+                        Text(
+                          '  ·  ',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12.0,
                             color: textSecondary,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14.0),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  if (isEnrolled || module.completion > 0) ...<Widget>[
-                    Expanded(
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(999.0),
-                              child: SizedBox(
-                                height: 4.0,
-                                child: LinearProgressIndicator(
-                                  value: progressValue,
-                                  backgroundColor: isDark
-                                      ? AppColors.darkSurfaceHighest
-                                      : AppColors.lightBorder,
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                        AppColors.primary,
-                                      ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10.0),
+                        if (isBaseline) ...<Widget>[
                           Text(
-                            '${module.completion}%',
-                            style: GoogleFonts.jetBrainsMono(
+                            'Free',
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12.0,
                               fontWeight: FontWeight.w600,
-                              color: textPrimary,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          Text(
+                            '  ·  ',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12.0,
+                              color: textSecondary,
+                            ),
+                          ),
+                        ] else ...<Widget>[
+                          Icon(
+                            Icons.star_rounded,
+                            size: 14.0,
+                            color: textSecondary,
+                          ),
+                          const SizedBox(width: 3.0),
+                          Text(
+                            module.rating.toStringAsFixed(1),
+                            style: GoogleFonts.jetBrainsMono(
+                              fontSize: 12.0,
+                              color: textSecondary,
+                            ),
+                          ),
+                          Text(
+                            '  ·  ',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12.0,
+                              color: textSecondary,
                             ),
                           ),
                         ],
-                      ),
+                        Text.rich(
+                          TextSpan(
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: '${module.totalModules}',
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 12.0,
+                                  color: textSecondary,
+                                ),
+                              ),
+                              TextSpan(
+                                text: isBaseline
+                                    ? (module.totalModules == 1
+                                          ? ' problem'
+                                          : ' problems')
+                                    : (module.totalModules == 1
+                                          ? ' topic'
+                                          : ' topics'),
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12.0,
+                                  color: textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 16.0),
-                  ] else
-                    const Spacer(),
-                  _buildCompactModuleActionButton(
-                    label: ctaLabel,
-                    isCompleted: isCompleted,
-                    isDark: isDark,
-                    textPrimary: textPrimary,
-                    onPressed: handleCardAction,
-                  ),
-                ],
+                    const SizedBox(height: 14.0),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        if (isEnrolled || module.completion > 0) ...<Widget>[
+                          Expanded(
+                            child: Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(999.0),
+                                    child: SizedBox(
+                                      height: 4.0,
+                                      child: LinearProgressIndicator(
+                                        value: progressValue,
+                                        backgroundColor: isDark
+                                            ? AppColors.darkSurfaceHighest
+                                            : AppColors.lightBorder,
+                                        valueColor:
+                                            const AlwaysStoppedAnimation<Color>(
+                                              AppColors.primary,
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10.0),
+                                Text(
+                                  '${module.completion}%',
+                                  style: GoogleFonts.jetBrainsMono(
+                                    fontSize: 12.0,
+                                    fontWeight: FontWeight.w600,
+                                    color: textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 16.0),
+                        ] else
+                          const Spacer(),
+                        _buildCompactModuleActionButton(
+                          label: ctaLabel,
+                          isCompleted: isCompleted,
+                          isDark: isDark,
+                          textPrimary: textPrimary,
+                          onPressed: handleCardAction,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-    ],
-  ),
-),
-);
+    );
   }
 
   Widget _buildCompactModuleActionButton({
