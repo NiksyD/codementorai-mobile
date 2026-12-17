@@ -111,13 +111,13 @@ class _LearnScreenState extends State<LearnScreen> {
           return coins.toInt();
         }
       } else if (res == null) {
-        // Auto-provision 250 welcome bonus if user has no wallet row yet
+        // Auto-provision an empty wallet if the user has no wallet row yet (no welcome bonus).
         try {
           final dynamic inserted = await Supabase.instance.client
               .from('user_wallets')
               .insert(<String, dynamic>{
                 'user_id': resolvedId,
-                'balance_coins': 250,
+                'balance_coins': 0,
                 'total_earned_coins': 0,
               })
               .select('balance_coins')
@@ -125,17 +125,6 @@ class _LearnScreenState extends State<LearnScreen> {
 
           if (inserted is Map<String, dynamic> &&
               inserted['balance_coins'] is num) {
-            await Supabase.instance.client
-                .from('coin_transactions')
-                .insert(<String, dynamic>{
-                  'user_id': resolvedId,
-                  'amount_coins': 250,
-                  'balance_after': 250,
-                  'tx_type': 'welcome_bonus',
-                  'reference_id': 'onboarding_gift',
-                  'description':
-                      'Welcome to CodeMentorAI! 250 CodeCoins starter bonus',
-                });
             return (inserted['balance_coins'] as num).toInt();
           }
         } catch (_) {}
