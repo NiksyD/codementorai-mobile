@@ -29,11 +29,8 @@ class ModuleActivityModel {
   }) {
     final String cat = json['act_category'] as String? ?? 'practice';
     final String title = json['act_title'] as String? ?? 'Activity';
-    final bool isCh = cat.toLowerCase() == 'challenge' ||
-        cat.toLowerCase() == 'assessment' ||
-        title.toLowerCase().contains('challenge') ||
-        title.toLowerCase().contains('benchmark') ||
-        title.toLowerCase().contains('assessment');
+    // Only the category decides (matches web); a practice titled "...Challenge" stays a practice.
+    final bool isCh = cat.toLowerCase() == 'challenge';
 
     return ModuleActivityModel(
       id: json['act_id'] as String? ?? '',
@@ -201,47 +198,6 @@ class ModuleDetailModel {
       list.addAll(t.challengeActivities);
     }
 
-    // If no challenges found anywhere, provide standard algorithmic challenges
-    if (list.isEmpty) {
-      list.addAll(<ModuleActivityModel>[
-        ModuleActivityModel(
-          id: 'ch-1',
-          topicId: id,
-          title: '$title Type Conversion & Memory Benchmark',
-          description:
-              'Implement high-throughput primitive data conversion with strict memory allocation bounds.',
-          category: 'challenge',
-          difficulty: 'Easy',
-          orderIndex: 1,
-          timeSla: 'O(1)',
-          spaceSla: 'O(1)',
-        ),
-        ModuleActivityModel(
-          id: 'ch-2',
-          topicId: id,
-          title: 'Algorithmic Control Branching Benchmark',
-          description:
-              'Optimize nested conditional evaluation loops under tight time SLAs.',
-          category: 'challenge',
-          difficulty: 'Medium',
-          orderIndex: 2,
-          timeSla: 'O(N)',
-          spaceSla: 'O(1)',
-        ),
-        ModuleActivityModel(
-          id: 'ch-3',
-          topicId: id,
-          title: 'In-Place 2D Matrix Rotation Benchmark',
-          description:
-              'Rotate a 2D matrix 90 degrees clockwise in-place without auxiliary memory.',
-          category: 'challenge',
-          difficulty: 'Hard',
-          orderIndex: 3,
-          timeSla: 'O(N²)',
-          spaceSla: 'O(1)',
-        ),
-      ]);
-    }
     return list;
   }
 }

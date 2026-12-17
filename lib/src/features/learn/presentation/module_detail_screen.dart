@@ -774,7 +774,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
             ),
           ],
         ),
-        if (!_module!.isPurchased)
+        // Nothing to buy when the module has no challenges (matches web).
+        if (!_module!.isPurchased && _module!.allChallenges.isNotEmpty)
           InkWell(
             onTap: _handleUnlockChallenges,
             child: ConstrainedBox(
