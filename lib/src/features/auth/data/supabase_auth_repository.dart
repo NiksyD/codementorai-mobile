@@ -47,11 +47,21 @@ class SupabaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
     String? fullName,
+    String? firstName,
+    String? middleInitial,
+    String? lastName,
+    String? suffix,
   }) async {
     final supabase.AuthResponse response = await _supabase.auth.signUp(
       email: email,
       password: password,
-      data: fullName != null ? <String, dynamic>{'full_name': fullName} : null,
+      data: <String, dynamic>{
+        'full_name': ?fullName,
+        'first_name': ?firstName,
+        'middle_initial': ?middleInitial,
+        'last_name': ?lastName,
+        'suffix': ?suffix,
+      },
     );
 
     final supabase.User? user = response.user;

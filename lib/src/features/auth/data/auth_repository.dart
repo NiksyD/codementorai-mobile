@@ -10,6 +10,10 @@ abstract class AuthRepository {
     required String email,
     required String password,
     String? fullName,
+    String? firstName,
+    String? middleInitial,
+    String? lastName,
+    String? suffix,
   });
   Future<void> signInWithGoogle();
   Future<void> signInWithGithub();

@@ -25,12 +25,26 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _middleInitialController =
+      TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
   bool _isLoading = false;
   bool _obscurePassword = true;
+  bool _obscureConfirm = true;
+  String? _suffix;
+  static const List<String> _suffixes = <String>[
+    'Jr.',
+    'Sr.',
+    'II',
+    'III',
+    'IV',
+    'V',
+  ];
   String _password = '';
   String? _errorMessage;
 
@@ -47,7 +61,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _firstNameController.dispose();
+    _middleInitialController.dispose();
     _lastNameController.dispose();
+    _confirmPasswordController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -80,22 +96,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      final String fullName =
-          '${_firstNameController.text.trim()} ${_lastNameController.text.trim()}'.trim();
+      final String first = _firstNameController.text.trim();
+      final String mi = _middleInitialController.text.trim().toUpperCase();
+      final String last = _lastNameController.text.trim();
+      final String fullName = <String>[
+        first,
+        if (mi.isNotEmpty) '$mi.',
+        last,
+        ?_suffix,
+      ].join(' ');
 
       await widget.authRepository.signUpWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
         fullName: fullName.isNotEmpty ? fullName : null,
+        firstName: first,
+        middleInitial: mi.isNotEmpty ? mi : null,
+        lastName: last,
+        suffix: _suffix,
       );
 
       if (!mounted) return;
 
       HapticFeedback.mediumImpact();
-      AppToast.showSuccess(
-        context,
-        'Registration successful!',
-      );
+      AppToast.showSuccess(context, 'Registration successful!');
 
       final session = Supabase.instance.client.auth.currentSession;
       if (session != null) {
@@ -127,12 +151,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color backgroundColor =
-        isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final Color textPrimary =
-        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
-    final Color textSecondary =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final Color backgroundColor = isDark
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
+    final Color textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final Color textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -254,7 +281,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                                 decoration: const InputDecoration(
                                   hintText: 'Jane',
-                                  prefixIcon: Icon(Icons.person_outline_rounded, size: 20.0),
+                                  prefixIcon: Icon(
+                                    Icons.person_outline_rounded,
+                                    size: 20.0,
+                                  ),
                                 ),
                                 validator: (String? value) {
                                   if (value == null || value.trim().isEmpty) {
@@ -262,6 +292,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   }
                                   return null;
                                 },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16.0),
+
+                    // Middle Initial, Last Name
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        SizedBox(
+                          width: 96.0,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'M.I.',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12.0,
+                                  fontWeight: FontWeight.w600,
+                                  color: textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 6.0),
+                              TextFormField(
+                                controller: _middleInitialController,
+                                textInputAction: TextInputAction.next,
+                                textCapitalization:
+                                    TextCapitalization.characters,
+                                inputFormatters: <TextInputFormatter>[
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp('[A-Za-z]'),
+                                  ),
+                                  LengthLimitingTextInputFormatter(1),
+                                ],
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14.0,
+                                  color: textPrimary,
+                                ),
+                                decoration: const InputDecoration(
+                                  hintText: 'A',
+                                ),
                               ),
                             ],
                           ),
@@ -305,6 +379,40 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16.0),
 
+                    // Suffix (optional)
+                    Text(
+                      'Suffix (optional)',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w600,
+                        color: textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6.0),
+                    DropdownButtonFormField<String?>(
+                      initialValue: _suffix,
+                      isExpanded: true,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14.0,
+                        color: textPrimary,
+                      ),
+                      decoration: const InputDecoration(hintText: 'None'),
+                      items: <DropdownMenuItem<String?>>[
+                        const DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text('None'),
+                        ),
+                        ..._suffixes.map(
+                          (String o) => DropdownMenuItem<String?>(
+                            value: o,
+                            child: Text(o),
+                          ),
+                        ),
+                      ],
+                      onChanged: (String? v) => setState(() => _suffix = v),
+                    ),
+                    const SizedBox(height: 16.0),
+
                     // Email Address Field
                     Text(
                       'Email Address',
@@ -326,7 +434,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       decoration: const InputDecoration(
                         hintText: 'jane.doe@example.com',
-                        prefixIcon: Icon(Icons.mail_outline_rounded, size: 20.0),
+                        prefixIcon: Icon(
+                          Icons.mail_outline_rounded,
+                          size: 20.0,
+                        ),
                       ),
                       validator: (String? value) {
                         if (value == null || value.trim().isEmpty) {
@@ -356,16 +467,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
+                      textInputAction: TextInputAction.next,
                       autofillHints: const <String>[AutofillHints.newPassword],
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 14.0,
                         color: textPrimary,
                       ),
-                      onFieldSubmitted: (_) => _handleRegister(),
                       decoration: InputDecoration(
                         hintText: '••••••••',
-                        prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20.0),
+                        prefixIcon: const Icon(
+                          Icons.lock_outline_rounded,
+                          size: 20.0,
+                        ),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword
@@ -403,6 +516,65 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 12.0),
                       PasswordStrengthMeter(password: _password),
                     ],
+                    const SizedBox(height: 16.0),
+
+                    // Confirm Password Field
+                    Text(
+                      'Confirm Password',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w600,
+                        color: textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6.0),
+                    TextFormField(
+                      controller: _confirmPasswordController,
+                      obscureText: _obscureConfirm,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const <String>[AutofillHints.newPassword],
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14.0,
+                        color: textPrimary,
+                      ),
+                      onFieldSubmitted: (_) => _handleRegister(),
+                      decoration: InputDecoration(
+                        hintText: '••••••••',
+                        prefixIcon: const Icon(
+                          Icons.lock_outline_rounded,
+                          size: 20.0,
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureConfirm
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            size: 20.0,
+                          ),
+                          tooltip: _obscureConfirm
+                              ? 'Show password'
+                              : 'Hide password',
+                          constraints: const BoxConstraints(
+                            minWidth: 48.0,
+                            minHeight: 48.0,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureConfirm = !_obscureConfirm;
+                            });
+                          },
+                        ),
+                      ),
+                      validator: (String? value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please confirm your password';
+                        }
+                        if (value != _passwordController.text) {
+                          return 'Passwords do not match';
+                        }
+                        return null;
+                      },
+                    ),
                     const SizedBox(height: 24.0),
 
                     // Primary Create Account Button (Matching Web Solid bg-primary with on-primary text)
@@ -412,7 +584,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onPressed: _isLoading ? null : _handleRegister,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: isDark ? AppColors.onPrimaryDark : Colors.white,
+                          foregroundColor: isDark
+                              ? AppColors.onPrimaryDark
+                              : Colors.white,
                           elevation: 0,
                           shadowColor: Colors.transparent,
                           shape: RoundedRectangleBorder(
@@ -424,7 +598,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 height: 20.0,
                                 width: 20.0,
                                 child: CircularProgressIndicator(
-                                  color: isDark ? AppColors.onPrimaryDark : Colors.white,
+                                  color: isDark
+                                      ? AppColors.onPrimaryDark
+                                      : Colors.white,
                                   strokeWidth: 2.2,
                                 ),
                               )
@@ -433,7 +609,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 15.0,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? AppColors.onPrimaryDark : Colors.white,
+                                  color: isDark
+                                      ? AppColors.onPrimaryDark
+                                      : Colors.white,
                                 ),
                               ),
                       ),
